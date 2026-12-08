@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 // The entry is one office joke. This file's only job is to leave that joke at
@@ -22,4 +22,11 @@ function entryText(): string {
 }
 
 mkdirSync(dirname(OUTPUT), { recursive: true });
-writeFileSync(OUTPUT, entryText(), "utf8");
+const text = entryText();
+writeFileSync(OUTPUT, text, "utf8");
+
+// Read the file back: a truncated or re-encoded write must fail loudly here
+// rather than reach the gate as an empty or mangled entry.
+if (readFileSync(OUTPUT, "utf8") !== text) {
+  throw new Error(`entry.txt did not keep the text written to it (${OUTPUT})`);
+}
